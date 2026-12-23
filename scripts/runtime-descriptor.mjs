@@ -8,11 +8,11 @@ export const validateDescriptor = (descriptor) => {
   const url = new URL(descriptor?.release?.url ?? "https://invalid.example")
   const valid =
     descriptor?.schemaVersion === 1 &&
-    descriptor.productVersion === "1.3.0" &&
+    /^\d+\.\d+\.\d+$/.test(descriptor.productVersion ?? "") &&
     descriptor.apiContract === "1" &&
     descriptor.target?.os === "linux" &&
     descriptor.target?.arch === "amd64" &&
-    descriptor.release?.tag === `v${descriptor.productVersion}` &&
+    descriptor.release?.tag === `v${descriptor.runtime?.goapiVersion}` &&
     descriptor.release?.asset === posix.basename(descriptor.release.asset) &&
     descriptor.release?.archiveRoot === descriptor.release.asset.replace(/\.tar\.gz$/, "") &&
     Number.isSafeInteger(descriptor.release?.sizeBytes) &&
@@ -22,7 +22,6 @@ export const validateDescriptor = (descriptor) => {
     url.hostname === "github.com" &&
     validHash &&
     validCommit &&
-    descriptor.runtime?.goapiVersion === descriptor.productVersion &&
     descriptor.runtime?.goapiPath === "bin/goapi" &&
     descriptor.runtime?.libvipsVersion === "8.18.3" &&
     descriptor.runtime?.libvipsSelection === "glibc-hwcaps"

@@ -159,16 +159,15 @@ const walkFiles = async (directory, base = directory) => {
 
 const validateManifest = (manifest, descriptor) => {
   const valid =
-    manifest?.schemaVersion === 2 &&
-    manifest.releaseVersion === descriptor.productVersion &&
+    manifest?.schemaVersion === 1 &&
+    manifest.releaseVersion === descriptor.runtime.goapiVersion &&
     manifest.target?.os === descriptor.target.os &&
     manifest.target?.arch === descriptor.target.arch &&
     manifest.apiContract === descriptor.apiContract &&
-    manifest.components?.goapi?.version === descriptor.runtime.goapiVersion &&
-    manifest.components?.goapi?.commit === descriptor.runtime.goapiCommit &&
-    manifest.entrypoints?.goapi === descriptor.runtime.goapiPath &&
-    manifest.nativeLibraries?.libvips?.version === descriptor.runtime.libvipsVersion &&
-    manifest.nativeLibraries?.libvips?.selection === descriptor.runtime.libvipsSelection
+    manifest.goapi?.version === descriptor.runtime.goapiVersion &&
+    manifest.goapi?.commit === descriptor.runtime.goapiCommit &&
+    manifest.nativeLibraries?.libvips === descriptor.runtime.libvipsVersion &&
+    manifest.nativeLibraries?.selection === descriptor.runtime.libvipsSelection
   if (!valid) throw new Error("NUBO runtime manifest가 TSBOARD 고정 계약과 일치하지 않습니다")
 }
 

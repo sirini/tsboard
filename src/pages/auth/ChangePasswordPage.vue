@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { PASSWORD_PATTERN } from "@/lib/utils"
 
 const route = useRoute()
 const router = useRouter()
@@ -16,9 +17,8 @@ const { t } = useI18n()
 const password = ref("")
 const confirm = ref("")
 const loading = ref(false)
-const pattern = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9\s])[^\s]{8,}$/
 const submit = async () => {
-  if (!pattern.test(password.value)) return toast.error(t("auth.passwordGuide"))
+  if (!PASSWORD_PATTERN.test(password.value)) return toast.error(t("auth.passwordGuide"))
   if (password.value !== confirm.value) return toast.error(t("auth.passwordsMismatch"))
   loading.value = true
   try {

@@ -5,6 +5,7 @@ import { authApi, updateProfile } from "@/api/auth"
 import { ApiHttpError, setAccessToken } from "@/lib/api"
 import { recoverChars } from "@/lib/utils"
 import { i18n } from "@/i18n"
+import { CODE } from "@/types/common"
 import { EMPTY_USER, type CurrentUser } from "@/types/user"
 
 const normalizeUser = (value: CurrentUser): CurrentUser => ({
@@ -14,6 +15,12 @@ const normalizeUser = (value: CurrentUser): CurrentUser => ({
   token: "",
   refresh: "",
 })
+
+const profileError = (code: number, message: string) => {
+  if (code === CODE.NO_PERMISSION) return i18n.global.t("profile.currentPasswordWrong")
+  if (code === CODE.RATE_LIMITED) return i18n.global.t("profile.tooManyAttempts")
+  return message
+}
 
 export const useAuthStore = defineStore("auth", () => {
   const user = ref<CurrentUser>({ ...EMPTY_USER })
@@ -78,13 +85,14 @@ export const useAuthStore = defineStore("auth", () => {
     name: string
     signature: string
     password: string
+    currentPassword: string
     profile: File | null
   }) => {
     loading.value = true
     try {
       const response = await updateProfile(input)
       if (!response.success) {
-        toast.error(response.error)
+        toast.error(profileError(response.code, response.error))
         return false
       }
       await refreshProfile()

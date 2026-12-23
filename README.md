@@ -1,21 +1,181 @@
 # 🪶 TSBOARD
 
 <p align="center">
-  <img src="https://img.shields.io/github/v/tag/sirini/tsboard?style=flat-square&color=F97316" alt="version">
+  <img src="https://img.shields.io/badge/지원_종료-2026--12--31-E11D48?style=flat-square" alt="2026년 12월 31일 지원 종료">
   <img src="https://img.shields.io/github/license/sirini/tsboard?style=flat-square&color=5D6D7E" alt="license">
   <img src="https://img.shields.io/github/stars/sirini/tsboard?style=flat-square&color=F4D03F" alt="stars">
 </p>
 
-TSBOARD는 작은 서버와 사내망에서도 가볍게 운영할 수 있는 SPA 커뮤니티 프런트엔드입니다. Vue 3,
-shadcn-vue 스타일 컴포넌트와 [GOAPI](https://github.com/sirini/goapi)를 사용하며, 게시판·사진·블로그·거래
-콘텐츠를 Reddit과 같은 하나의 스레드 중심 화면으로 제공합니다.
+> [!IMPORTANT]
+> **TSBOARD는 2026년 12월 31일부로 지원을 종료합니다.** 이후에는 보안 수정을 포함한 업데이트를 제공하지 않습니다.
+> 후속 프로젝트인 **[NUBO](https://github.com/sirini/nubo)** 로 옮겨 주세요. 회원, 게시글, 댓글, 첨부파일을 그대로 쓸 수 있습니다.
+> 👉 [NUBO로 전환하기](#nubo로-전환하기)
 
-> 문서 기준: 2026-08-28 · 통합 버전: TSBOARD/GOAPI 1.3.0 · API contract: 1
+> [!WARNING]
+> **TSBOARD 1.3.0 이하는 보안 업데이트가 필요합니다.** 로그인하지 않은 사용자가 비밀글과 회원 전용 게시판의 글을 읽을 수
+> 있습니다(KVE-2026-4081). 당장 전환하기 어렵다면 먼저 [1.3.1로 업데이트](#130에서-131로-업데이트)하세요.
 
-TSBOARD는 [NUBO](https://github.com/sirini/nubo)의 전신이지만 v1.3.0부터 역할이 분명히 다릅니다. NUBO가
-SSR, SEO와 스킨 생태계를 포함한 완성형 커뮤니티 빌더라면, TSBOARD는 고정된 한 가지 UI를 정적 파일로
-배포하는 작은 대안입니다. 두 프로젝트는 같은 GOAPI 계약을 사용하지만 서로의 소스나 빌드 결과를 수정하지
-않습니다.
+TSBOARD는 Vue 3와 [GOAPI](https://github.com/sirini/goapi)로 만든 가벼운 SPA 커뮤니티입니다. 현재 버전 1.3.1은
+GOAPI 2.0.2를 사용합니다.
+
+## 왜 NUBO인가요?
+
+NUBO는 TSBOARD를 만든 개발자가 이어서 개발하는 커뮤니티 빌더입니다. 같은 GOAPI를 쓰므로 데이터를 변환할 필요가 없고,
+TSBOARD에 없던 기능을 바로 쓸 수 있습니다. 실제 모습은 [nubohub.org](https://nubohub.org)와 사진 커뮤니티
+[sensta.me](https://sensta.me)에서 볼 수 있습니다.
+
+| | TSBOARD 1.3 | NUBO 2 |
+| --- | --- | --- |
+| 지원 | 2026-12-31 종료 | 계속 개발 중 |
+| 검색 노출 | 기본 메타데이터만 제공 | 서버에서 완성한 페이지(SSR)를 제공 |
+| 디자인 | 고정된 화면 한 가지 | 미니멀·블록·전시실 스킨을 관리자 화면에서 선택 |
+| 게시판 화면 | 모든 게시판이 같은 피드 | 게시판, 블로그, 갤러리, 뉴스, 거래별 전용 화면 |
+| 반응 | 추천 | 리액션 20종, 댓글 `@멘션`과 "도움됐어요" |
+| 회원 활동 | 레벨과 포인트 | 자동 등업, 업적 배지, 포인트 내역 |
+| 글쓰기 | Tiptap 편집기 | 표·코드·YouTube 삽입, AI 글쓰기 코치(선택) |
+| 운영 | 회원·게시판·신고·메일 관리 | 금지어, 도배 방지, 방문 통계, 보안 기록 추가 |
+
+**달라지는 점도 있습니다.** NUBO는 정적 파일이 아니라 Node.js 프로세스로 화면을 제공하므로 메모리를 더 씁니다. 작은
+서버라면 다른 PC에서 빌드한 결과만 올릴 수 있습니다
+([안내](https://github.com/sirini/nubo/blob/main/docs/GETTING_STARTED.md#8-저사양-서버를-위한-로컬-빌드-원격-배포)).
+TSBOARD 소스를 직접 고쳐 쓰고 있었다면 그 화면은 NUBO 스킨으로 다시 만들어야 합니다.
+
+## NUBO로 전환하기
+
+TSBOARD의 데이터베이스와 업로드 폴더를 그대로 연결합니다. 글(`/board/게시판/번호`)과 프로필(`/user/번호`) 주소가 같아서
+기존 링크도 유지되고, 회원은 쓰던 이메일과 비밀번호로 로그인합니다.
+
+필요한 환경은 Ubuntu 22.04 이상(x86-64), Node.js 22.22.3 이상(또는 24.15 이상), MySQL 8 또는 MariaDB 10.6 이상입니다.
+
+**1. 백업합니다.** DB, 업로드 폴더, `.env`를 서버 밖에 복사하세요. 가능하면 복사한 DB로 먼저 시험해 보세요.
+
+**2. NUBO를 새 폴더에 받습니다.** 아래 예시는 TSBOARD가 `/var/www/tsboard`에 있을 때입니다.
+
+```bash
+cd /var/www
+git clone --branch v2.0.2 https://github.com/sirini/nubo.git
+cd nubo
+cp /var/www/tsboard/.env .env.goapi
+chmod 600 .env.goapi
+```
+
+**3. `.env.goapi`에서 다음 값만 바꿉니다.** DB 접속 정보, `DB_TABLE_PREFIX`, `JWT_SECRET_KEY`, `GOAPI_BASE`와 소셜 로그인
+설정은 그대로 두세요. `NUBO_UPLOAD_DIR`에는 지금 쓰는 업로드 폴더의 전체 경로를 적습니다.
+
+```dotenv
+GOAPI_VERSION=2.0.2
+GOAPI_HOST=127.0.0.1
+GOAPI_PORT=3006
+NUBO_UPLOAD_DIR=/var/www/tsboard/upload
+NUBO_TRUSTED_PROXY_CIDRS=127.0.0.1/32,::1/128
+```
+
+**4. 웹 설정 파일 `.env`를 만듭니다.** 기존 데이터를 연결할 때는 `./bin/nubo setup`을 쓰지 말고 직접 작성하세요.
+
+```dotenv
+NITRO_HOST=127.0.0.1
+NITRO_PORT=3000
+NUXT_API_BASE_INTERNAL=http://127.0.0.1:3006/goapi
+NUXT_PUBLIC_GOAPI_BASE=goapi
+NUXT_PUBLIC_VERSION=2.0.2
+NUXT_PUBLIC_DOMAIN=https://example.com
+NUXT_PUBLIC_TITLE=우리 커뮤니티
+NUXT_PUBLIC_ADMIN_ID=admin@example.com
+NUBO_TRUSTED_PROXY_CIDRS=127.0.0.1/32,::1/128
+```
+
+**5. 기존 GOAPI를 멈추고 DB를 갱신한 뒤 실행합니다.** `install`은 필요한 테이블과 컬럼만 추가하며 기존 글을 지우지 않습니다.
+
+```bash
+chmod 600 .env
+./bin/nubo download --yes
+npm ci
+npm run build
+pm2 stop tsboard-goapi
+NUBO_ENV_FILE=.env.goapi ./bin/goapi install
+NUBO_ENV_FILE="$PWD/.env.goapi" pm2 start ./bin/goapi --name nubo-goapi
+pm2 start npm --name nubo-web -- start
+pm2 save
+```
+
+**6. Nginx의 `server` 블록을 바꿉니다.** `root`, `index`, `try_files`를 지우고 다음처럼 연결합니다.
+
+```nginx
+client_max_body_size 100M;
+
+location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+location /goapi/ {
+    proxy_pass http://127.0.0.1:3006;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+location /upload/ {
+    alias /var/www/tsboard/upload/;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox" always;
+}
+```
+
+`sudo nginx -t && sudo systemctl reload nginx`로 적용한 뒤 `https://내주소/ready`가 `"status":"ok"`인지 확인하세요.
+
+**7. 마무리합니다.** 로그인, 글쓰기, 사진 올리기를 확인하고 `/admin/skins`와 `/admin/boards`에서 스킨을 고르세요. 네이버
+로그인을 쓰던 회원은 다른 방법으로 한 번 로그인해 프로필 수정에서 네이버 계정을 연결해야 합니다. 업로드 폴더를 계속
+사용하므로 `/var/www/tsboard/upload`는 지우지 마세요.
+
+전환하다 막히면 [NUBO 이슈](https://github.com/sirini/nubo/issues)에 남겨 주세요. 비밀번호와 키는 적지 마세요.
+
+## 1.3.0에서 1.3.1로 업데이트
+
+DB, 업로드 폴더, `.env`를 백업한 뒤 진행하세요.
+
+```bash
+git pull --ff-only
+npm ci
+npm run runtime:download
+npm run build
+```
+
+`.env`를 다음과 같이 고칩니다.
+
+- `GOAPI_VERSION=2.0.2`로 바꿉니다.
+- `NUBO_TRUSTED_PROXY_CIDRS=127.0.0.1/32,::1/128`을 추가합니다. 없으면 로그인 횟수 제한이 방문자를 구분하지 못합니다.
+- `JWT_SECRET_KEY`가 비어 있으면 GOAPI가 시작되지 않습니다. 짧은 값이라면 긴 무작위 값으로 바꾸세요. 바꾸면 모두 다시
+  로그인해야 합니다.
+- `SYNC_SECRET_KEY`는 더 이상 쓰지 않으므로 지웁니다.
+
+이어서 DB를 갱신하고 재시작합니다.
+
+```bash
+NUBO_ENV_FILE="$PWD/.env" ./bin/goapi install
+pm2 restart tsboard-goapi --update-env
+npm run contract:check -- https://example.com/goapi
+```
+
+Nginx에는 아래 [프로덕션 빌드](#프로덕션-빌드) 예시의 `X-Real-IP`와 `/upload/` 보안 헤더를 추가하세요.
+
+**1.3.1에서 달라진 점**
+
+- GOAPI 2.0.2로 비밀글·회원 전용 글 노출(KVE-2026-4081)과 여러 보안 문제를 고쳤습니다.
+- 비밀번호를 바꿀 때 현재 비밀번호를 확인합니다.
+- 네이버 로그인은 이메일 대신 네이버 고유 ID로 회원을 찾습니다. 기존 네이버 회원은 프로필 수정에서 한 번 연결해야 합니다.
+- 알려진 취약점이 있는 npm 패키지를 업데이트했습니다.
+- `/sync` API가 없어졌습니다.
+
+---
+
+아래는 2026년 12월 31일까지 TSBOARD를 계속 운영하는 분을 위한 문서입니다.
 
 ## 주요 기능
 
@@ -32,22 +192,8 @@ SSR, SEO와 스킨 생태계를 포함한 완성형 커뮤니티 빌더라면, T
 TSBOARD는 의도적으로 다음 기능을 제공하지 않습니다.
 
 - SSR, 서버 컴포넌트, sitemap과 검색엔진 전용 HTML
-- 설치·교체 가능한 스킨 또는 NUBO Market
+- 설치·교체 가능한 스킨
 - GOAPI와 다른 독자 백엔드 계약
-
-## NUBO와 선택 기준
-
-| 항목 | TSBOARD 1.3 | NUBO 1.3 |
-| --- | --- | --- |
-| 렌더링 | Vite SPA, 정적 `dist` | Nuxt SSR/Nitro |
-| 웹 프로세스 | 없음. Nginx가 정적 파일 제공 | Node.js 프로세스 필요 |
-| UI | 고정 Reddit형 shadcn-vue UI | 기능별 스킨과 Market |
-| SEO | 기본 메타데이터만 제공 | SSR, 공개 콘텐츠 색인 고려 |
-| 서버 자원 | 작게 유지하기 쉬움 | 더 많은 기능과 런타임 자원 |
-| 백엔드 | GOAPI 1.3.0 / contract 1 | GOAPI 1.3.0 / contract 1 |
-
-공개 콘텐츠의 검색 노출과 스킨 교체가 중요하면 NUBO가 맞습니다. 정적 호스팅, 제한된 서버 자원, 사내
-커뮤니티처럼 SPA의 단순함이 더 중요한 경우 TSBOARD를 선택할 수 있습니다.
 
 ## 실행 구조
 
@@ -66,7 +212,7 @@ HttpOnly 갱신 쿠키로 액세스 토큰을 다시 발급받습니다. 인증 
 
 - Node.js 22.13 이상과 npm
 - 공식 런타임 다운로드를 사용할 경우 Ubuntu 22.04 이상 x86-64 Linux
-- GOAPI 1.3.0, API contract 1
+- GOAPI 2.0.2, API contract 1
 - MySQL 8 또는 MariaDB
 - 운영 환경의 Nginx와 TLS 인증서
 - 공식 Ubuntu용 GOAPI를 직접 만들 경우 Docker와 Buildx
@@ -86,8 +232,8 @@ cp env.sample .env
 
 `.env`의 DB, 관리자와 비밀키 값을 먼저 설정합니다. 실제 운영 DB를 개발 환경에서 사용하지 마세요.
 
-TSBOARD 1.3.0과 계약이 맞는 공식 GOAPI·libvips 런타임을 먼저 검증한 뒤 내려받습니다. 이 명령은
-NUBO 1.3.0 Linux amd64 릴리스에 고정되어 있으며 `bin/goapi`, `lib`,
+TSBOARD 1.3.1과 계약이 맞는 공식 GOAPI·libvips 런타임을 먼저 검증한 뒤 내려받습니다. 이 명령은
+NUBO 2.0.2 Linux amd64 릴리스에 고정되어 있으며 `bin/goapi`, `lib`,
 `licenses/sharp-libvips`를 NUBO와 같은 구조로 준비합니다.
 
 ```bash
@@ -129,7 +275,8 @@ TSBOARD_API_TARGET=https://dev.example.com npm run dev
 
 | 값 | 설명 |
 | --- | --- |
-| `version`, `apiContract` | GOAPI와 일치해야 하는 제품·계약 버전 |
+| `version` | TSBOARD 버전 |
+| `goapiVersion`, `apiContract` | 서버와 일치해야 하는 GOAPI·계약 버전 |
 | `apiBase` | 브라우저가 호출할 same-origin API 경로 |
 | `siteName`, `tagline`, `domain` | 사이트 표시 정보 |
 | `uploadLimit` | 에디터가 업로드 전에 검사하는 합계 크기 |
@@ -139,13 +286,14 @@ TSBOARD_API_TARGET=https://dev.example.com npm run dev
 
 ### GOAPI
 
-[env.sample](./env.sample)은 GOAPI 1.3.0용 템플릿입니다. 핵심 변경 사항은 다음과 같습니다.
+[env.sample](./env.sample)은 GOAPI 2.0.2용 템플릿입니다. 핵심 변경 사항은 다음과 같습니다.
 
 - `GOAPI_DOMAIN`, `GOAPI_BASE`, `GOAPI_HOST`를 사용합니다.
 - 메일은 Gmail SMTP가 아니라 Resend를 사용합니다.
 - `SIGNUP_MODE`는 `verified_email`, `invite_only`, `disabled` 중 하나입니다.
 - 실제 업로드 경로 변수 이름은 GOAPI 계약에 따라 `NUBO_UPLOAD_DIR`입니다.
-- `JWT_SECRET_KEY`와 `SYNC_SECRET_KEY`는 서로 다른 무작위 값이어야 합니다.
+- `JWT_SECRET_KEY`는 길고 무작위한 값이어야 하며, 비어 있으면 GOAPI가 시작되지 않습니다.
+- `NUBO_TRUSTED_PROXY_CIDRS`를 설정해야 로그인 횟수 제한이 방문자를 구분합니다.
 
 `.env`에는 DB 비밀번호와 API 키가 들어갑니다. Git에 추가하거나 웹 공개 경로에서 내려받을 수 있게 두지
 마세요.
@@ -166,7 +314,7 @@ npm run contract:check -- https://example.com/goapi
 ```
 
 검사는 `/version`, 제품 정보, 메뉴, 가입 정책, 첫 게시판과 인증되지 않은 세션 응답을 확인합니다. 관리자
-대시보드도 TSBOARD와 GOAPI 버전 또는 API contract가 다르면 경고합니다.
+대시보드도 필요한 GOAPI 버전 또는 API contract와 다르면 경고합니다.
 
 ESLint는 `src`의 파일을 400줄 이하, 함수는 100줄 이하로 제한합니다. 생성 파일인 `package-lock.json`과
 설명 문서는 이 소스 코드 제한의 대상이 아닙니다.
@@ -197,12 +345,15 @@ server {
     location /goapi/ {
         proxy_pass http://127.0.0.1:3003/goapi/;
         proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
 
     location /upload/ {
         alias /var/lib/tsboard/upload/;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox" always;
     }
 }
 ```
@@ -294,7 +445,7 @@ shadcn-vue는 완성된 런타임 패키지가 아니라 프로젝트가 소유�
 
 ## 관련 프로젝트
 
-- [NUBO](https://github.com/sirini/nubo): SSR, SEO와 스킨을 포함한 완성형 후속 프로젝트
+- [NUBO](https://github.com/sirini/nubo): TSBOARD를 잇는 후속 프로젝트
 - [GOAPI](https://github.com/sirini/goapi): TSBOARD와 NUBO가 공유하는 GoFiber 백엔드
 - [nubohub.org](https://nubohub.org): NUBO 운영 사이트
 - [tsboard.dev](https://tsboard.dev): TSBOARD 운영 사이트

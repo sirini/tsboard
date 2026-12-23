@@ -5,7 +5,8 @@ export const DEV_SERVER = {
 } as const
 
 export const TSBOARD = {
-  version: "1.3.0",
+  version: "1.3.1",
+  goapiVersion: "2.0.2",
   apiContract: "1",
   apiBase: "/goapi",
   basePath: "/",

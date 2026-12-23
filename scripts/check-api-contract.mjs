@@ -1,9 +1,11 @@
 import { readFile } from "node:fs/promises"
 
 const base = (process.argv[2] ?? "http://127.0.0.1:3003/goapi").replace(/\/$/, "")
-const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"))
-const expectedVersion = packageJson.version
-const expectedContract = "1"
+const sources = JSON.parse(
+  await readFile(new URL("../runtime-sources.json", import.meta.url), "utf8"),
+)
+const expectedVersion = sources.runtime.goapiVersion
+const expectedContract = sources.apiContract
 
 const request = async (path, expectedStatus = 200) => {
   const response = await fetch(`${base}${path}`)
@@ -22,7 +24,7 @@ const version = await request("/version")
 assert(version.status === "ok" && version.service === "goapi", "/version is not GOAPI")
 assert(
   version.version === expectedVersion,
-  `GOAPI ${version.version} != TSBOARD ${expectedVersion}`,
+  `GOAPI ${version.version} != ${expectedVersion} (GOAPI_VERSION in .env)`,
 )
 assert(
   version.apiContract === expectedContract,

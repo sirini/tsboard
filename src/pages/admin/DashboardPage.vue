@@ -66,14 +66,15 @@ onMounted(load)
   <div v-else-if="stats" class="space-y-5">
     <Alert
       v-if="
-        goapi && (goapi.version !== TSBOARD.version || goapi.apiContract !== TSBOARD.apiContract)
+        goapi &&
+        (goapi.version !== TSBOARD.goapiVersion || goapi.apiContract !== TSBOARD.apiContract)
       "
       variant="destructive"
       :title="$t('admin.versionMismatch')"
       >{{
         $t("admin.versionMismatchDescription", {
           frontend: TSBOARD.version,
-          expected: TSBOARD.version,
+          expected: TSBOARD.goapiVersion,
           contract: TSBOARD.apiContract,
           backend: goapi.version,
           backendContract: goapi.apiContract,
@@ -116,9 +117,10 @@ onMounted(load)
           </div>
           <div class="flex justify-between">
             <span class="text-muted-foreground">GOAPI</span
-            ><Badge :variant="goapi?.version === TSBOARD.version ? 'secondary' : 'destructive'">{{
-              goapi?.version ?? $t("admin.unavailable")
-            }}</Badge>
+            ><Badge
+              :variant="goapi?.version === TSBOARD.goapiVersion ? 'secondary' : 'destructive'"
+              >{{ goapi?.version ?? $t("admin.unavailable") }}</Badge
+            >
           </div>
           <div class="flex justify-between">
             <span class="text-muted-foreground">{{ $t("admin.apiContract") }}</span

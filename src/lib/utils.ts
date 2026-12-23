@@ -55,3 +55,5 @@ export const formatBytes = (value: number) => {
 
 export const boardPath = (id: string, postUid?: number) =>
   postUid ? `/board/${id}/${postUid}` : `/board/${id}`
+
+export const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9\s])[^\s]{8,}$/

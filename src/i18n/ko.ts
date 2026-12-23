@@ -1,3 +1,4 @@
+import { koAccountAuth, koAccountProfile } from "./account-ko"
 export const ko = {
   app: {
     name: "TSBOARD",
@@ -150,6 +151,7 @@ export const ko = {
     changePassword: "비밀번호 변경",
     resetInvalid: "재설정 링크가 만료되었거나 올바르지 않습니다.",
     passwordChanged: "비밀번호를 변경했습니다. 이제 로그인할 수 있습니다.",
+    ...koAccountAuth,
   },
   board: {
     unavailable: "커뮤니티를 이용할 수 없습니다",
@@ -309,6 +311,7 @@ export const ko = {
     photo: "프로필 사진",
     optional: "선택 사항",
     saveProfile: "프로필 저장",
+    ...koAccountProfile,
     updated: "프로필을 수정했습니다.",
     reportTitle: "{name}님 신고",
     reportDescription: "신고는 사이트 관리자가 검토합니다.",
@@ -348,7 +351,7 @@ export const ko = {
     aboutChoiceUi: "스킨 시스템 대신 세심하게 설계한 하나의 shadcn-vue 인터페이스",
     aboutChoiceReddit: "Reddit에서 영감을 받은 피드, 스레드와 중첩 대화",
     aboutChoiceTheme: "모바일부터 넓은 화면까지 대응하는 라이트·다크 테마",
-    aboutChoiceContract: "NUBO 1.3.0과 같은 GOAPI v1 계약, 한국어와 영어 인터페이스",
+    aboutChoiceContract: "NUBO와 같은 GOAPI v1 계약, 한국어와 영어 인터페이스",
     aboutNotTitle: "TSBOARD가 지향하지 않는 것",
     aboutNot:
       "TSBOARD는 서버에서 페이지를 렌더링하거나 sitemap을 만들고 NUBO 수준의 검색 노출을 약속하지 않습니다. 정적 프런트엔드가 장점이 되는 사내 커뮤니티와 작은 서버, 실용적인 배포 환경을 위한 선택입니다.",

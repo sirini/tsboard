@@ -39,6 +39,9 @@ const oauth = (provider: "google" | "naver" | "kakao") => {
         ><Alert v-if="route.query.expired" :title="$t('auth.sessionExpired')">{{
           $t("auth.sessionExpiredDescription")
         }}</Alert>
+        <Alert v-if="route.query.oauth === 'naver-link'" :title="$t('auth.naverLinkTitle')">{{
+          $t("auth.naverLinkDescription")
+        }}</Alert>
         <form class="space-y-4" @submit.prevent="submit">
           <div class="space-y-2">
             <Label for="email">{{ $t("common.email") }}</Label

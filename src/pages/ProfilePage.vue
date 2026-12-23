@@ -10,7 +10,7 @@ import {
   Shield,
   Trash2,
 } from "lucide-vue-next"
-import { computed, ref, watch } from "vue"
+import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import { toast } from "vue-sonner"
@@ -97,7 +97,17 @@ const deleteAccount = async () => {
   await router.push("/")
 }
 
+const announceNaverResult = async () => {
+  const result = route.query.naver
+  if (result === "linked") toast.success(t("profile.naverLinked"))
+  else if (result === "conflict") toast.error(t("profile.naverConflict"))
+  else if (result === "failed") toast.error(t("profile.naverFailed"))
+  else return
+  await router.replace({ path: route.path })
+}
+
 watch(userUid, load, { immediate: true })
+onMounted(announceNaverResult)
 </script>
 
 <template>

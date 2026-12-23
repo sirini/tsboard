@@ -8,8 +8,11 @@ export const buildCommentTree = (comments: CommentItem[]) => {
 
   const roots: CommentTreeItem[] = []
   nodes.forEach((item) => {
-    const parent =
-      item.replyUid && item.replyUid !== item.uid ? nodes.get(item.replyUid) : undefined
+    // replyUid is the thread root. Fall back to it when the direct parent is not in the list.
+    const parent = [item.parentUid, item.replyUid]
+      .filter((uid) => uid && uid !== item.uid)
+      .map((uid) => nodes.get(uid))
+      .find(Boolean)
     if (parent) parent.children.push(item)
     else roots.push(item)
   })

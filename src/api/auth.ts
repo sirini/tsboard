@@ -2,6 +2,7 @@ import { api } from "@/lib/api"
 import type { Resp } from "@/types/common"
 import type {
   CurrentUser,
+  NaverLinkStatus,
   SignupInvite,
   SignupInviteCreated,
   SignupResult,
@@ -29,6 +30,9 @@ export const authApi = {
     api<Resp<SignupResult>>("/auth/signup", { method: "POST", body }),
   verify: (body: { id: string; password: string; name: string; target: number; code: string }) =>
     api<Resp<boolean>>("/auth/verify", { method: "POST", body }),
+  naverStatus: () => api<Resp<NaverLinkStatus>>("/auth/naver/status"),
+  linkNaver: () => api<Resp<{ url: string }>>("/auth/naver/link", { method: "POST" }),
+  unlinkNaver: () => api<Resp<null>>("/auth/naver/link", { method: "DELETE" }),
   requestReset: (email: string) =>
     api<Resp<boolean>>("/auth/reset-password", { method: "POST", body: { email } }),
   changePassword: (body: { code: string; password: string; target: number }) =>
@@ -55,12 +59,14 @@ export const updateProfile = (body: {
   name: string
   signature: string
   password: string
+  currentPassword: string
   profile: File | null
 }) => {
   const form = new FormData()
   form.append("name", body.name)
   form.append("signature", body.signature)
   form.append("password", body.password)
+  form.append("currentPassword", body.currentPassword)
   if (body.profile) form.append("profile", body.profile)
   return api<Resp<null>>("/auth/update", { method: "PATCH", body: form })
 }

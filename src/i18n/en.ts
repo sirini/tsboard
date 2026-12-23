@@ -1,3 +1,4 @@
+import { enAccountAuth, enAccountProfile } from "./account-en"
 export const en = {
   app: {
     name: "TSBOARD",
@@ -150,6 +151,7 @@ export const en = {
     changePassword: "Change password",
     resetInvalid: "The reset link is invalid or expired.",
     passwordChanged: "Password changed. You can sign in now.",
+    ...enAccountAuth,
   },
   board: {
     unavailable: "Community unavailable",
@@ -309,6 +311,7 @@ export const en = {
     photo: "Profile photo",
     optional: "optional",
     saveProfile: "Save profile",
+    ...enAccountProfile,
     updated: "Profile updated.",
     reportTitle: "Report {name}",
     reportDescription: "Reports are reviewed by site administrators.",
@@ -349,8 +352,7 @@ export const en = {
     aboutChoiceUi: "One carefully designed shadcn-vue interface instead of a skin system.",
     aboutChoiceReddit: "A Reddit-inspired feed, threads, and nested conversations.",
     aboutChoiceTheme: "Light and dark themes, responsive from phones to wide desktops.",
-    aboutChoiceContract:
-      "Korean and English interfaces with the GOAPI v1 contract used by NUBO 1.3.0.",
+    aboutChoiceContract: "Korean and English interfaces with the GOAPI v1 contract used by NUBO.",
     aboutNotTitle: "What it does not try to be",
     aboutNot:
       "TSBOARD does not render pages on the server, generate a sitemap, or promise search-engine parity with NUBO. It is the practical choice for private communities, modest servers, and deployments where a static frontend is a feature.",

@@ -36,6 +36,8 @@ export const EMPTY_USER: CurrentUser = {
   refresh: "",
 }
 
+export type NaverLinkStatus = { available: boolean; linked: boolean }
+
 export type UserPermission = {
   writePost: boolean
   writeComment: boolean

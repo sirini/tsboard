@@ -3,6 +3,7 @@ node_modules
 /dist
 bun.lockb
 /upload
+/security-logs
 /goapi-runtime
 /bin
 /lib

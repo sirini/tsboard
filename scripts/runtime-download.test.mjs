@@ -10,6 +10,8 @@ import tar from "tar-stream"
 import { describe, expect, it } from "vitest"
 import { downloadPinnedArchive } from "./runtime-download-io.mjs"
 import { installRuntime, sha256File } from "./runtime-download-lib.mjs"
+import { validateDescriptor } from "./runtime-descriptor.mjs"
+import { TSBOARD } from "../tsboard.config"
 
 const hash = (value) => createHash("sha256").update(value).digest("hex")
 
@@ -38,21 +40,21 @@ const runtimeFiles = (variant = "one") => {
 
 const baseDescriptor = () => ({
   schemaVersion: 1,
-  productVersion: "1.3.0",
+  productVersion: "1.3.1",
   apiContract: "1",
   target: { os: "linux", arch: "amd64" },
   release: {
     repository: "sirini/nubo",
-    tag: "v1.3.0",
-    url: "https://github.com/sirini/nubo/releases/download/v1.3.0/fixture.tar.gz",
+    tag: "v2.0.2",
+    url: "https://github.com/sirini/nubo/releases/download/v2.0.2/fixture.tar.gz",
     asset: "fixture.tar.gz",
     archiveRoot: "fixture",
     sizeBytes: 1,
     sha256: "0".repeat(64),
   },
   runtime: {
-    goapiVersion: "1.3.0",
-    goapiCommit: "9617087a573c603017f94cfdf288c120b4e59376",
+    goapiVersion: "2.0.2",
+    goapiCommit: "b755ec2e3b7c41dc0a1b2e6d966ad11ea5b37f17",
     goapiPath: "bin/goapi",
     libvipsVersion: "8.18.3",
     libvipsSelection: "glibc-hwcaps",
@@ -73,13 +75,12 @@ const createFixture = async (options = {}) => {
   const files = runtimeFiles(options.variant)
   const manifest = Buffer.from(
     JSON.stringify({
-      schemaVersion: 2,
-      releaseVersion: options.releaseVersion ?? "1.3.0",
+      schemaVersion: 1,
+      releaseVersion: options.releaseVersion ?? "2.0.2",
       target: { os: "linux", arch: "amd64" },
       apiContract: "1",
-      nativeLibraries: { libvips: { version: "8.18.3", selection: "glibc-hwcaps" } },
-      components: { goapi: { version: "1.3.0", commit: descriptor.runtime.goapiCommit } },
-      entrypoints: { goapi: "bin/goapi" },
+      nativeLibraries: { libvips: "8.18.3", selection: "glibc-hwcaps" },
+      goapi: { version: "2.0.2", commit: descriptor.runtime.goapiCommit },
     }),
   )
   const checksums = new Map([
@@ -196,10 +197,19 @@ describe("TSBOARD pinned runtime", () => {
 })
 
 describe("TSBOARD runtime verification", () => {
+  it("keeps the shipped descriptor valid and in step with the product configuration", async () => {
+    const read = async (path) => readFile(join(process.cwd(), path), "utf8")
+    const descriptor = validateDescriptor(JSON.parse(await read("runtime-sources.json")))
+    expect(descriptor.productVersion).toBe(JSON.parse(await read("package.json")).version)
+    expect(TSBOARD.version).toBe(descriptor.productVersion)
+    expect(TSBOARD.goapiVersion).toBe(descriptor.runtime.goapiVersion)
+    expect(await read("env.sample")).toContain(`GOAPI_VERSION=${TSBOARD.goapiVersion}\n`)
+  })
+
   it("rejects links, manifest mismatches, and bad internal checksums", async () => {
     for (const [options, message] of [
       [{ symlink: true }, "링크나 특수 파일"],
-      [{ releaseVersion: "1.3.1" }, "manifest"],
+      [{ releaseVersion: "2.0.1" }, "manifest"],
       [{ badChecksum: true }, "checksum"],
     ]) {
       const root = await mkdtemp(join(tmpdir(), "tsboard-runtime-invalid-"))

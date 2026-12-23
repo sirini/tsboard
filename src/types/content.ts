@@ -35,6 +35,7 @@ export type CommentItem = {
   modified: number
   status: number
   replyUid: number
+  parentUid: number
   postUid: number
 }
 export type CommentList = {
