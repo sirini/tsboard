@@ -53,7 +53,7 @@ TSBOARD의 데이터베이스와 업로드 폴더를 그대로 연결합니다. 
 
 ```bash
 cd /var/www
-git clone --branch v2.0.2 https://github.com/sirini/nubo.git
+git clone --branch v2.0.3 https://github.com/sirini/nubo.git
 cd nubo
 cp /var/www/tsboard/.env .env.goapi
 chmod 600 .env.goapi
@@ -63,7 +63,7 @@ chmod 600 .env.goapi
 설정은 그대로 두세요. `NUBO_UPLOAD_DIR`에는 지금 쓰는 업로드 폴더의 전체 경로를 적습니다.
 
 ```dotenv
-GOAPI_VERSION=2.0.2
+GOAPI_VERSION=2.0.3
 GOAPI_HOST=127.0.0.1
 GOAPI_PORT=3006
 NUBO_UPLOAD_DIR=/var/www/tsboard/upload
@@ -77,7 +77,7 @@ NITRO_HOST=127.0.0.1
 NITRO_PORT=3000
 NUXT_API_BASE_INTERNAL=http://127.0.0.1:3006/goapi
 NUXT_PUBLIC_GOAPI_BASE=goapi
-NUXT_PUBLIC_VERSION=2.0.2
+NUXT_PUBLIC_VERSION=2.0.3
 NUXT_PUBLIC_DOMAIN=https://example.com
 NUXT_PUBLIC_TITLE=우리 커뮤니티
 NUXT_PUBLIC_ADMIN_ID=admin@example.com
